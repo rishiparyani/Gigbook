@@ -51,8 +51,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "vitest run",
+    "check": "sh -c 'tsc --noEmit & a=$!; expo lint & b=$!; vitest run & c=$!; wait $a; ra=$?; wait $b; rb=$?; wait $c; rc=$?; exit $((ra | rb | rc))'",
     "mock": "tsx mock/server.ts",
-    "e2e": "EXPO_PUBLIC_API_URL=http://localhost:8797 expo export --platform web --output-dir dist-e2e && node e2e/web.e2e.cjs"
+    "e2e": "EXPO_PUBLIC_E2E=1 EXPO_PUBLIC_API_URL=http://localhost:8797 expo export --platform web --output-dir dist-e2e && node e2e/web.e2e.cjs"
   },
   "private": true
 }

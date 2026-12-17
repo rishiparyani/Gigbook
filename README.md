@@ -50,10 +50,10 @@ Built with Expo (SDK 58), React Native and Expo Router.
 npm install
 npm start            # Expo dev server (press i / a / w)
 npm run mock         # the songbook API on :8787, seeded; prints link codes
+npm run check        # typecheck, lint and unit tests at once (~4 s)
 npm test             # vitest: chords, setlist edits, sync, HTTP client
-npm run e2e          # builds the web app against the mock and drives it in Chromium (24 checks:
+npm run e2e          # builds the web app against the mock and drives it in Chromium (24 checks, ~40 s:
                      # demo, songs, setlists, gig mode, settings, two phones, offline, guest, leaving)
-npm run typecheck && npm run lint
 ```
 
 To use the mock server from a phone, run `EXPO_PUBLIC_API_URL=http://<your computer's LAN IP>:8787 npm start`. Then

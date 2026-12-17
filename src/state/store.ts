@@ -280,6 +280,16 @@ export function setOnline(online: boolean) {
 let running: Promise<void> | null = null;
 let again = false;
 
+// Browser tests (npm run e2e) wait for a whole sync instead of sleeping a fixed time. Only in a web
+// build made with EXPO_PUBLIC_E2E=1; the value is fixed at build time, so other builds drop this.
+if (process.env.EXPO_PUBLIC_E2E === "1" && typeof window !== "undefined") {
+  (window as unknown as { __gigbookSync: () => Promise<void> }).__gigbookSync = () => {
+    if (syncSoon) clearTimeout(syncSoon);
+    syncSoon = null;
+    return syncNow();
+  };
+}
+
 /** Syncs the band on screen (single flight: a call while one runs makes it run once more after). */
 export function syncNow(): Promise<void> {
   if (running) {
