@@ -8,7 +8,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { init, setOnline, syncNow, useApp } from "../state/store";
 import { useTheme } from "../ui/theme";
 
-/** Keeps the band fresh: on start, coming back to the app, the network returning, and every 30 s. */
+/** Keeps the band fresh: on start, coming back to the app, the network returning, and every 60 s. */
 function useSyncTriggers() {
   const ready = useApp((s) => s.ready);
   useEffect(() => {
@@ -20,7 +20,7 @@ function useSyncTriggers() {
     void Network.getNetworkStateAsync()
       .then((n) => setOnline(n.isConnected !== false && n.isInternetReachable !== false))
       .catch(() => undefined);
-    const timer = setInterval(() => AppState.currentState === "active" && void syncNow(), 30_000);
+    const timer = setInterval(() => AppState.currentState === "active" && void syncNow(), 60_000);
     return () => {
       subs.forEach((s) => s.remove());
       clearInterval(timer);

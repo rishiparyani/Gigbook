@@ -19,7 +19,7 @@ Base path: `https://gigspree.in/api/songbook/v1`. JSON in and out, UTF-8.
 | Medley            | A row with `parts` (up to 12)                                                                   |
 | Set break         | A row with only `divider`                                                                       |
 | Band song         | **New:** the band song list, shared by the whole group (planned in the dashboard work)          |
-| Arrangement       | **New:** the per-song arrangement field (being built in the dashboard work)                     |
+| Arrangement       | The song's free-text `arrangement`; a row's own `steps` (up to 24 `{name, note}`) win for that night |
 | Chart             | **New:** a ChordPro `chart` field on the band song (owner's decision, 2026-12-17)              |
 
 **Additions this contract asks for** (everything else exists today):
@@ -31,6 +31,9 @@ Base path: `https://gigspree.in/api/songbook/v1`. JSON in and out, UTF-8.
    The Telegram page can keep ignoring it. It must still keep it when a row is edited (a `set` from the
    page sends the whole row, so the page has to round-trip fields it doesn't show). Rows without it
    are matched to songs by title in the app.
+   **Both sides keep row fields they don't know.** The app reads rows and parts as loose objects and
+   sends them back whole in a `set`, so a field added to the page later (as `steps` was) is never
+   erased by an edit from the app. The Worker should do the same with fields the app adds.
 3. A change counter per group, so the app can ask "what changed since N" (see Changes).
 4. Member tokens for the app (see Sign-in).
 
@@ -46,12 +49,14 @@ Bandmates are Telegram members, not Gigspree accounts.
 2. `POST /link` `{code, device_name}` → `200 {token, member: {id, name}, bands: Band[]}`
    - `400 code_invalid` when the code is wrong, used or expired.
 3. Every other call sends `Authorization: Bearer <token>`.
-   - The token is opaque. Store it **hashed**, with `last_used_at`.
+   - The token is opaque. Store it **hashed**, with `last_used_at` (to the day is enough).
    - It is scoped to that one Telegram user and covers every group they are in.
    - The app keeps it in the Keychain/Keystore (`expo-secure-store`).
 4. `DELETE /token` revokes the token it is sent with (sign out).
    - The bot's `/songbook revoke` revokes all of that member's tokens.
-   - Leaving the group removes access to that band at once, because membership is checked on every call.
+   - Membership is checked on every call, from a cache of at most **5 minutes** per member. So leaving the
+     group, or being made a guest, takes effect within 5 minutes. Revoking a token (`DELETE /token`,
+     `/songbook revoke`) takes effect at once, because tokens are not cached.
 
 Rules, the same as the Telegram page's:
 - Anyone Telegram says is in the group may read and edit.
@@ -59,6 +64,11 @@ Rules, the same as the Telegram page's:
 - A group the member is not in returns `404 not_found` (never 403).
 
 `GET /me` → `{member, bands}`. The app calls it at start and when it comes back online.
+
+Telegram gives a bot no list of a person's groups. So `bands` lists the groups where the server has
+seen this person: they wrote there, opened a page there, or sent `/songbook` there. A silent member
+sees a band only after sending `/songbook` in its group. The app's Settings screen says so ("Missing a
+band? Send /songbook in that band's Telegram group").
 
 ## Reading
 
@@ -79,9 +89,12 @@ Rules, the same as the Telegram page's:
 - Changes come in the order they happened. Only the latest state of each thing is needed, so
   the server may coalesce changes.
 - At most 200 changes come per response. `more: true` means the app should call again at once with the new cursor.
-- `410 cursor_expired` means the server no longer has that history. The app then fetches the snapshot again.
+- History is kept for **30 days**. An older cursor (or one the server can't read) gets `410 cursor_expired`, and the app then fetches the snapshot again.
 - The app polls when it starts, when it comes back to the foreground, when the network returns, and
-  every 30 s while a screen is open and the network is up. Live push (WebSocket) is for v2.
+  every **60 s** while the app is in the foreground and the network is up. It also polls after each of
+  its own writes, and never in the background. Live push (WebSocket) is for v2.
+- An empty `/changes` answer should be cheap: one indexed read of the group's counter. That is
+  what most polls get.
 
 ## Writing
 

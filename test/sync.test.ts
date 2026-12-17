@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { SongRow } from "../src/api/contract";
+import { isDivider, type SongRow } from "../src/api/contract";
 import { seededServer } from "../mock/server";
 import type { MemoryServer } from "../mock/memoryServer";
 import {
@@ -38,7 +38,7 @@ class Device {
     return viewOf(this.data);
   }
   titles(set = SET) {
-    return this.view.setlists[set]!.rows.map((r) => ("divider" in r ? `|${r.divider}` : r.title));
+    return this.view.setlists[set]!.rows.map((r) => (isDivider(r) ? `|${r.divider}` : r.title));
   }
 }
 

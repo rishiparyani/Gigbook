@@ -164,6 +164,14 @@ const rows: ListRow[] = [
     tag: "E",
     song_id: DEMO_SONGS[3]!.id,
     people: [{ role: "Lead", name: "Priya" }],
+    steps: [
+      { name: "Intro", note: "acoustic only" },
+      { name: "V1" },
+      { name: "Ch" },
+      { name: "V2" },
+      { name: "Ch ×2" },
+      { name: "Outro", note: "ritardando" },
+    ],
   },
   { id: "r5", title: "Monsoon Highway", sub: "Encore – faster", tag: "A", song_id: DEMO_SONGS[0]!.id, spare: true },
 ];

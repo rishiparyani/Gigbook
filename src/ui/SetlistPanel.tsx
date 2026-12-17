@@ -181,6 +181,11 @@ export function SetlistPanel({ id }: { id: string }) {
                     <Text style={{ color: t.dim, fontSize: 14 }}>{r.people.map((p) => `${p.role}: ${p.name}`).join(" · ")}</Text>
                   ) : null}
                   {r.note ? <Text style={{ color: t.warn, fontSize: 14 }}>{r.note}</Text> : null}
+                  {r.steps?.length ? (
+                    <Text style={{ color: t.section, fontSize: 14 }} numberOfLines={2}>
+                      {r.steps.map((st) => st.name).join(" · ")}
+                    </Text>
+                  ) : null}
                 </View>
                 {r.tag ? (
                   <Text style={{ color: t.chord, fontSize: 20, fontWeight: "900", minWidth: 36, textAlign: "center" }}>{r.tag}</Text>

@@ -1,6 +1,6 @@
 // From a setlist's rows to what's played: rows matched to band songs, medleys opened into their
 // parts, breaks kept, and the key each song is played in tonight.
-import { isDivider, type ListRow, type Setlist, type Song } from "../api/contract";
+import { isDivider, type ListRow, type Setlist, type Song, type Step } from "../api/contract";
 import { stepsBetween } from "../music/chordpro";
 
 const norm = (t: string) =>
@@ -35,6 +35,8 @@ export type GigPage =
       song?: Song;
       medley?: { title: string; index: number; count: number };
       spare?: boolean;
+      /** Tonight's arrangement from the row (wins over the song's). */
+      steps?: Step[];
     };
 
 export function gigPages(setlist: Setlist, songs: Record<string, Song>): GigPage[] {
@@ -62,6 +64,7 @@ export function gigPages(setlist: Setlist, songs: Record<string, Song>): GigPage
           song,
           medley: { title: row.title, index: i, count: row.parts!.length },
           spare: row.spare,
+          steps: row.steps,
         });
       });
       continue;
@@ -78,6 +81,7 @@ export function gigPages(setlist: Setlist, songs: Record<string, Song>): GigPage
       playKey: row.tag || song?.key,
       song,
       spare: row.spare,
+      steps: row.steps,
     });
   }
   return pages;
@@ -108,7 +112,7 @@ export function setDuration(setlist: Setlist, songs: Record<string, Song>) {
   let unknown = 0;
   for (const r of setlist.rows) {
     const s = rowSummary(r, songs);
-    if (!s || "divider" in r) continue;
+    if (!s || isDivider(r)) continue;
     if (r.spare) continue;
     if (s.duration) total += s.duration;
     else unknown += 1;

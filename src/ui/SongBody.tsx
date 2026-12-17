@@ -12,7 +12,7 @@ import {
   type NativeSyntheticEvent,
   type ScrollViewInstance,
 } from "react-native";
-import type { Song } from "../api/contract";
+import type { Song, Step } from "../api/contract";
 import { capoShapeKey, transposeKey } from "../music/chordpro";
 import { fmtDuration } from "../model/setlist";
 import { setSetting, setTranspose, useApp } from "../state/store";
@@ -58,19 +58,33 @@ export function SongFacts({ song, plan, playNote }: { song: Song; plan: ReturnTy
   );
 }
 
-export function SongNotes({ song, fontSize }: { song: Song; fontSize: number }) {
+/** The song's arrangement and notes; a setlist row's own steps for tonight take the arrangement's place. */
+export function SongNotes({ song, fontSize, steps }: { song?: Song; fontSize: number; steps?: Step[] }) {
   const t = useTheme();
   const s = notesStyles(t, fontSize);
-  if (!song.arrangement && !song.notes) return null;
+  const tonight = steps?.length ? steps : undefined;
+  if (!tonight && !song?.arrangement && !song?.notes) return null;
   return (
     <View style={s.box}>
-      {song.arrangement ? (
+      {tonight ? (
+        <View style={{ gap: 4 }}>
+          <Text style={s.label}>Tonight</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+            {tonight.map((st, i) => (
+              <Text key={i} style={[s.body, { backgroundColor: t.surface2, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }]}>
+                {st.name}
+                {st.note ? <Text style={{ color: t.dim }}>{` – ${st.note}`}</Text> : null}
+              </Text>
+            ))}
+          </View>
+        </View>
+      ) : song?.arrangement ? (
         <View style={{ gap: 2 }}>
           <Text style={s.label}>Arrangement</Text>
           <Text style={s.body}>{song.arrangement}</Text>
         </View>
       ) : null}
-      {song.notes ? (
+      {song?.notes ? (
         <View style={{ gap: 2 }}>
           <Text style={s.label}>Notes</Text>
           <Text style={s.body}>{song.notes}</Text>

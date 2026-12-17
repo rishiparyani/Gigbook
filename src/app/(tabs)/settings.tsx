@@ -101,6 +101,7 @@ export default function Settings() {
               <Text style={{ color: t.dim, fontSize: 14 }}>
                 Bands: {session.bands.map((b) => b.title + (b.role === "guest" ? " (guest)" : "")).join(", ") || "none yet"}
               </Text>
+              <Text style={{ color: t.faint, fontSize: 13 }}>Missing a band? Send /songbook in that band’s Telegram group, then sync.</Text>
               <Button title="Sync now" icon="sync" onPress={() => void syncNow()} />
               <Button title="Unlink this device" kind="danger" icon="log-out-outline" onPress={() => void signOut()} />
             </>

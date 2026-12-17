@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useNavigation } from "expo-router";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
-import type { Setlist } from "../../api/contract";
+import { isDivider, type Setlist } from "../../api/contract";
 import { fmtGigDate, fmtTotal, setDuration } from "../../model/setlist";
 import { syncNow, useApp, useBand } from "../../state/store";
 import { BandSwitcher } from "../../ui/BandSwitcher";
@@ -74,7 +74,7 @@ export default function Setlists() {
               {item.head}
             </Text>
           );
-        const songsCount = item.rows.filter((r) => !("divider" in r) && !r.spare).length;
+        const songsCount = item.rows.filter((r) => !isDivider(r) && !r.spare).length;
         const d = setDuration(item, view?.songs ?? {});
         const selected = item.id === current;
         return (

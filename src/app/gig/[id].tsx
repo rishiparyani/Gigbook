@@ -321,7 +321,7 @@ const SongPage = forwardRef<
             {page.note}
           </Text>
         ) : null}
-        {song ? <SongNotes song={song} fontSize={fontSize} /> : null}
+        <SongNotes song={song} fontSize={fontSize} steps={page.steps} />
         {song?.chart ? (
           <ChordChart chart={song.chart} steps={plan.steps} toKey={plan.chartKey} fontSize={fontSize} showChords={showChords} theme={t} />
         ) : (

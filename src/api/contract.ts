@@ -23,8 +23,19 @@ const Link = z.object({ text: z.string().trim().min(1).max(30), url: Https });
 
 // ---------------------------------------------------------------------------------------------
 // Setlists: a numbered list block on a gig's Telegram page.
+//
+// Rows and parts are LOOSE: fields this app doesn't know (added to the page later) are kept as
+// they came, because a "set" edit sends the whole row back. A strict or stripping schema here would
+// erase them on the page the first time someone edits the row in the app.
 
-export const PartSchema = z.object({
+/** One step of tonight's arrangement on a row (the page's own; PR 299 in the assistant repo). */
+export const StepSchema = z.looseObject({
+  name: z.string().trim().min(1).max(60),
+  note: z.string().trim().max(200).optional(),
+});
+export type Step = z.infer<typeof StepSchema>;
+
+export const PartSchema = z.looseObject({
   title: Short.min(1).regex(/^[^\r\n]*$/, "one line"),
   sub: Short.optional(),
   tag: z
@@ -41,8 +52,8 @@ export const PartSchema = z.object({
 });
 export type Part = z.infer<typeof PartSchema>;
 
-export const DividerRowSchema = z.object({ id: RowId, divider: Short.min(1) }).strict();
-export const SongRowSchema = z.object({
+export const DividerRowSchema = z.looseObject({ id: RowId, divider: Short.min(1) });
+export const SongRowSchema = z.looseObject({
   id: RowId,
   title: Short.min(1),
   /** Artist or a detail line. */
@@ -59,6 +70,8 @@ export const SongRowSchema = z.object({
   /** A medley: the songs run together, in order. */
   parts: z.array(PartSchema).max(12).optional(),
   spare: z.boolean().optional(),
+  /** Tonight's arrangement for this row (up to 24 steps). When present it wins over the song's `arrangement`. */
+  steps: z.array(StepSchema).max(24).optional(),
   /** new: the band song this row is. Rows made on the Telegram page may not have it; the app then matches by title. */
   song_id: SongId.optional(),
 });
@@ -66,7 +79,7 @@ export const ListRowSchema = z.union([DividerRowSchema, SongRowSchema]);
 export type DividerRow = z.infer<typeof DividerRowSchema>;
 export type SongRow = z.infer<typeof SongRowSchema>;
 export type ListRow = z.infer<typeof ListRowSchema>;
-export const isDivider = (r: ListRow): r is DividerRow => "divider" in r;
+export const isDivider = (r: ListRow): r is DividerRow => typeof (r as { divider?: unknown }).divider === "string";
 
 export const ROWS_MAX = 150;
 

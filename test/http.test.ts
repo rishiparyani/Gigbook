@@ -33,6 +33,31 @@ describe("the client over HTTP against the mock server", () => {
     expect(data.setlists["gig-blue-door:set"]!.rows.some((r) => r.id === "b1")).toBe(false);
   });
 
+  it("keeps row fields the app doesn't know when it saves a row (a set sends the whole row)", async () => {
+    api.editFromPage("g-demo", "rehearsal-thu:set", [
+      {
+        kind: "set",
+        row: { id: "x2", title: "Brass & Bicycles", tag: "Bb", steps: [{ name: "Horns" }, { name: "Ch" }], from_the_future: 7 } as never,
+      },
+    ]);
+    api.issueCode("m-priya", "http-code-2");
+    const linked = await new HttpApi(base, null).link("http-code-2", "Test phone");
+    const client = new HttpApi(base, linked.token);
+    let data: BandData = emptyBand(linked.bands[0]!);
+    const io = { get: () => data, update: (fn: (d: BandData) => BandData) => void (data = fn(data)) };
+    await sync(client, io);
+    const row = data.setlists["rehearsal-thu:set"]!.rows.find((r) => r.id === "x2")!;
+    expect(row).toMatchObject({ steps: [{ name: "Horns" }, { name: "Ch" }], from_the_future: 7 });
+    // The app changes the key, the way the row form does: the whole row with one field changed.
+    data = queueSetlistEdits(data, "rehearsal-thu:set", [{ kind: "set", row: { ...row, tag: "C" } as never }]);
+    await sync(client, io);
+    const onPage = api
+      .snapshot(linked.token, "g-demo")
+      .setlists.find((s) => s.id === "rehearsal-thu:set")!
+      .rows.find((r) => r.id === "x2");
+    expect(onPage).toMatchObject({ tag: "C", steps: [{ name: "Horns" }, { name: "Ch" }], from_the_future: 7 });
+  });
+
   it("turns errors into ApiError with the contract's codes", async () => {
     await expect(new HttpApi(base, null).link("nope-nope", "x")).rejects.toMatchObject({ status: 400, code: "code_invalid" });
     await expect(new HttpApi(base, "bad-token").me()).rejects.toBeInstanceOf(ApiError);
