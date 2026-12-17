@@ -16,7 +16,13 @@ describe("chord charts", () => {
     const lines = parseChart("{c: Intro}\n{soc}\n[G]Ride the [D/F#]road\n\n[Chorus]\nVerse 2:\n{eoc}");
     expect(lines[0]).toEqual({ type: "comment", text: "Intro" });
     expect(lines[1]).toEqual({ type: "section", text: "Chorus" });
-    expect(lines[2]).toEqual({ type: "lyric", parts: [{ chord: "G", text: "Ride the " }, { chord: "D/F#", text: "road" }] });
+    expect(lines[2]).toEqual({
+      type: "lyric",
+      parts: [
+        { chord: "G", text: "Ride the " },
+        { chord: "D/F#", text: "road" },
+      ],
+    });
     expect(lines.filter((l) => l.type === "section").map((l) => (l as { text: string }).text)).toEqual(["Chorus", "Chorus", "Verse 2"]);
   });
 

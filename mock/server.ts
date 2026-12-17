@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // `npm run mock`: the songbook API over HTTP on http://localhost:8787, backed by MemoryServer and
 // seeded with the demo band. Point the app at it with EXPO_PUBLIC_API_URL=http://<your LAN IP>:8787.
 //
@@ -59,14 +60,16 @@ export async function handle(api: MemoryServer, req: IncomingMessage, res: Serve
     let p: string[] | undefined;
     if (req.method === "POST" && path === "/link") return send(200, api.link(String(body?.code ?? ""), String(body?.device_name ?? "")));
     if (req.method === "GET" && path === "/me") return send(200, api.me(token));
-    if (req.method === "DELETE" && path === "/token") return api.revoke(token), send(204);
+    if (req.method === "DELETE" && path === "/token") return (api.revoke(token), send(204));
     if (req.method === "GET" && (p = m(/^\/bands\/([^/]+)\/snapshot$/))) return send(200, api.snapshot(token, p[0]!));
     if (req.method === "GET" && (p = m(/^\/bands\/([^/]+)\/changes$/)))
       return send(200, api.changes(token, p[0]!, url.searchParams.get("since") ?? ""));
     if (req.method === "POST" && (p = m(/^\/bands\/([^/]+)\/setlists\/([^/]+)\/edits$/)))
       return send(200, api.editSetlist(token, p[0]!, p[1]!, body ?? {}, key));
-    if (req.method === "PUT" && (p = m(/^\/bands\/([^/]+)\/songs\/([^/]+)$/))) return send(200, api.putSong(token, p[0]!, p[1]!, body, key));
-    if (req.method === "DELETE" && (p = m(/^\/bands\/([^/]+)\/songs\/([^/]+)$/))) return api.removeSong(token, p[0]!, p[1]!, key), send(204);
+    if (req.method === "PUT" && (p = m(/^\/bands\/([^/]+)\/songs\/([^/]+)$/)))
+      return send(200, api.putSong(token, p[0]!, p[1]!, body, key));
+    if (req.method === "DELETE" && (p = m(/^\/bands\/([^/]+)\/songs\/([^/]+)$/)))
+      return (api.removeSong(token, p[0]!, p[1]!, key), send(204));
     return send(404, { error: "not_found", message: "No such route" });
   } catch (e) {
     if (e instanceof HttpError) return send(e.status, { error: e.code, message: e.message });

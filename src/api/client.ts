@@ -58,8 +58,7 @@ export class NetworkError extends Error {
   }
 }
 
-export const isTransient = (e: unknown) =>
-  e instanceof NetworkError || (e instanceof ApiError && e.transient);
+export const isTransient = (e: unknown) => e instanceof NetworkError || (e instanceof ApiError && e.transient);
 
 type Fetch = typeof fetch;
 

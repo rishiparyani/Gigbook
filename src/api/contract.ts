@@ -169,6 +169,7 @@ export const BandSchema = z.object({
 export type Band = z.infer<typeof BandSchema>;
 
 export const MemberSchema = z.object({ id: z.string(), name: z.string() });
+export type Member = z.infer<typeof MemberSchema>;
 
 export const LinkRequestSchema = z.object({
   code: z.string().min(6).max(64),

@@ -154,8 +154,7 @@ export class MemoryServer {
   changes(token: string | null, band: string, since: string): ChangesResponse {
     const { g, member } = this.access(token, band);
     const from = Number(since);
-    if (!Number.isInteger(from) || from < g.floor || from > this.n)
-      throw new HttpError(410, "cursor_expired", "Fetch the snapshot again");
+    if (!Number.isInteger(from) || from < g.floor || from > this.n) throw new HttpError(410, "cursor_expired", "Fetch the snapshot again");
     const entries = g.log.filter((e) => e.n > from && (e.kind !== "band" || e.id === member));
     const page = entries.slice(0, CHANGES_PAGE);
     const more = entries.length > page.length;

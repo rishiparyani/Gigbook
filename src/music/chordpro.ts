@@ -32,8 +32,7 @@ export function parseChart(text: string): ChartLine[] {
     if (directive) {
       const [, name, value] = directive;
       const n = name!.toLowerCase();
-      if (n === "c" || n === "comment" || n === "ci" || n === "comment_italic")
-        out.push({ type: "comment", text: value ?? "" });
+      if (n === "c" || n === "comment" || n === "ci" || n === "comment_italic") out.push({ type: "comment", text: value ?? "" });
       else if (n === "soc" || n === "start_of_chorus") out.push({ type: "section", text: value || "Chorus" });
       else if (n === "sov" || n === "start_of_verse") out.push({ type: "section", text: value || "Verse" });
       else if (n === "sob" || n === "start_of_bridge") out.push({ type: "section", text: value || "Bridge" });

@@ -1,9 +1,47 @@
 {
-  "plugins": [
-    "expo-router",
-    "expo-sqlite",
-    "expo-secure-store",
-    "expo-font",
-    "expo-splash-screen"
-  ]
+  "expo": {
+    "name": "Gigbook",
+    "slug": "gigbook",
+    "scheme": "gigbook",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#000000",
+    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#000000" },
+    "ios": {
+      "supportsTablet": true,
+      "requireFullScreen": false,
+      "bundleIdentifier": "in.gigspree.gigbook",
+      "associatedDomains": ["applinks:gigspree.in"],
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "in.gigspree.gigbook",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "gigspree.in", "pathPrefix": "/songbook/link" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "backgroundColor": "#000000", "imageWidth": 160 }]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
 }

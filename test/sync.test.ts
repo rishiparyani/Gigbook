@@ -112,7 +112,12 @@ describe("sync", () => {
     expect((await rishi.sync()).complete).toBe(false);
     await rishi.sync();
     expect(rishi.titles().filter((t) => t === "Brand new")).toHaveLength(1);
-    expect(server.snapshot(rishi.api.token, "g-demo").setlists.find((s) => s.id === SET)!.rows.filter((r) => r.id === "new1")).toHaveLength(1);
+    expect(
+      server
+        .snapshot(rishi.api.token, "g-demo")
+        .setlists.find((s) => s.id === SET)!
+        .rows.filter((r) => r.id === "new1"),
+    ).toHaveLength(1);
   });
 
   it("creates songs made on the phone, and tells you when you replaced someone's change", async () => {
@@ -128,7 +133,11 @@ describe("sync", () => {
     const r = await rishi.sync();
     expect(rishi.view.songs[id]!.chart).toBe("[C]Rishi's version");
     expect(r.notices).toEqual([
-      expect.objectContaining({ kind: "overwrote", title: "Fresh One", overwrote: [expect.objectContaining({ field: "chart", previous: "[C]Priya's version", by: "Priya" })] }),
+      expect.objectContaining({
+        kind: "overwrote",
+        title: "Fresh One",
+        overwrote: [expect.objectContaining({ field: "chart", previous: "[C]Priya's version", by: "Priya" })],
+      }),
     ]);
   });
 

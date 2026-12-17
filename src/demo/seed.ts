@@ -157,7 +157,14 @@ const rows: ListRow[] = [
     ],
   },
   { id: "b1", divider: "Break · 15 min" },
-  { id: "r4", title: "Late Train Home", sub: "The Demo Band", tag: "E", song_id: DEMO_SONGS[3]!.id, people: [{ role: "Lead", name: "Priya" }] },
+  {
+    id: "r4",
+    title: "Late Train Home",
+    sub: "The Demo Band",
+    tag: "E",
+    song_id: DEMO_SONGS[3]!.id,
+    people: [{ role: "Lead", name: "Priya" }],
+  },
   { id: "r5", title: "Monsoon Highway", sub: "Encore – faster", tag: "A", song_id: DEMO_SONGS[0]!.id, spare: true },
 ];
 

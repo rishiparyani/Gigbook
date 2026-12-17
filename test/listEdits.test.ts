@@ -22,7 +22,10 @@ describe("setlist edits", () => {
   it("lands two people's edits made at once, in either order", () => {
     const start = rows("a", "b", "c", "d");
     const mine = [moveTo(start, "d", 0)];
-    const theirs = [{ kind: "remove" as const, id: "b" }, { kind: "add" as const, row: { id: "e", title: "E" }, after: "c" }];
+    const theirs = [
+      { kind: "remove" as const, id: "b" },
+      { kind: "add" as const, row: { id: "e", title: "E" }, after: "c" },
+    ];
     const one = applyListEdits(applyListEdits(start, mine).rows, theirs).rows;
     const two = applyListEdits(applyListEdits(start, theirs).rows, mine).rows;
     expect(ids(one)).toEqual(["d", "a", "c", "e"]);
