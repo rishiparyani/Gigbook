@@ -41,7 +41,7 @@ Built with Expo (SDK 58), React Native and Expo Router.
   [docs/api-contract.md](docs/api-contract.md), with the zod source in `src/api/contract.ts`, and it
   is being built in the assistant repo. Until it ships, use the mock server below.
 - **Not verified on real devices yet:** tried in the web build (phone and iPad sizes) and with unit
-  tests. Page-turner support needs a development or store build, because Expo Go lacks the native
+  tests. TestFlight builds are set up (below) and wait for the Apple secrets. Page-turner support needs a development or store build, because Expo Go lacks the native
   key-event module.
 
 ## Develop
@@ -61,9 +61,38 @@ tap *Link with the band's Telegram* and type a code that `npm run mock` printed.
 
 You can also tap **Try the demo band** to use the app with made-up songs that stay on the device, with no server at all.
 
-### Builds
+### TestFlight (iPhone and iPad)
 
-Native folders are generated (`ios/` and `android/` are git-ignored). Build with EAS:
+`.github/workflows/ios.yml` builds the app on GitHub's Mac runners (no EAS), the same way Gigspree ships.
+It runs on a push to `claude/youthful-darwin-yn8u1v` or by hand (Actions → iOS → Run workflow), never on
+pull requests. Each run:
+
+1. runs `expo prebuild` for iOS, with build number 1000 + the run number (`app.config.js` puts it in Info.plist);
+2. installs the pods and checks that the page-turner module (`ExpoKeyEvent`) is among them;
+3. archives a Release build signed automatically with the App Store Connect API key (`-allowProvisioningUpdates`);
+4. exports and uploads it to TestFlight for internal testing only (`ExportOptions.plist`);
+5. revokes the Apple Development certificate the run made (`scripts/apple-dev-certs.mjs`), because Apple
+   limits how many an account may have.
+
+The build talks to `https://gigspree.in`. Until the Worker has the songbook API, only the demo band works
+there.
+
+**One-time steps (Rishi):**
+
+1. In Certificates, Identifiers & Profiles, register the App ID `in.gigspree.gigbook` with the
+   **Associated Domains** capability on.
+2. In App Store Connect, create the app *Gigbook* with that bundle ID.
+3. In this repo's Settings → Secrets and variables → Actions, add `ASC_KEY_ID`, `ASC_ISSUER_ID`,
+   `ASC_KEY_P8` (the whole `.p8` file, header lines included) and `APPLE_TEAM_ID`. These are the same
+   values as in the assistant repo. Repository secrets work. The job uses the `production` environment,
+   so secrets in that environment work too. If you give that environment branch rules, allow this branch.
+4. Run the workflow (Actions → iOS → Run workflow), or push to the branch. Until the secrets exist the
+   job skips itself. When the run is green, the build shows in TestFlight after Apple finishes
+   processing it, usually 5 to 15 minutes later.
+
+### Other builds
+
+Native folders are generated (`ios/` and `android/` are git-ignored). EAS profiles also exist:
 
 ```bash
 npx eas-cli@latest build --profile development --platform ios      # dev client, needed for page turners
@@ -90,3 +119,5 @@ The app is `in.gigspree.gigbook` on both stores, and its link scheme is `gigbook
 | `src/ui/` | Chart renderer, song view, setlist panel, theme |
 | `mock/` | In-memory reference server and HTTP mock |
 | `test/` | Unit and integration tests |
+| `e2e/` | Browser end-to-end checks against the mock |
+| `app.config.js`, `ExportOptions.plist`, `scripts/apple-dev-certs.mjs`, `.github/workflows/ios.yml` | TestFlight builds |

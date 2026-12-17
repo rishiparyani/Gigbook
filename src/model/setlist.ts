@@ -64,7 +64,7 @@ export function gigPages(setlist: Setlist, songs: Record<string, Song>): GigPage
           song,
           medley: { title: row.title, index: i, count: row.parts!.length },
           spare: row.spare,
-          steps: row.steps,
+          steps: p.steps ?? row.steps,
         });
       });
       continue;

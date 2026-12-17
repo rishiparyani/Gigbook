@@ -19,7 +19,8 @@ Base path: `https://gigspree.in/api/songbook/v1`. JSON in and out, UTF-8.
 | Medley            | A row with `parts` (up to 12)                                                                   |
 | Set break         | A row with only `divider`                                                                       |
 | Band song         | **New:** the band song list, shared by the whole group (planned in the dashboard work)          |
-| Arrangement       | The song's free-text `arrangement`; a row's own `steps` (up to 24 `{name, note}`) win for that night |
+| Arrangement       | The song's free-text `arrangement`; a row's or medley part's own `steps` win for that night (owner OK, 2026-12-17) |
+| Steps             | Up to 24 `{name ≤ 24 chars, note ≤ 40 chars}` on a row and on each medley part (PR 299). A part's steps win over its row's |
 | Chart             | **New:** a ChordPro `chart` field on the band song (owner's decision, 2026-12-17)              |
 
 **Additions this contract asks for** (everything else exists today):

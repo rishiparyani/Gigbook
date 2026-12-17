@@ -170,7 +170,14 @@ export function SetlistPanel({ id }: { id: string }) {
                             style={{ flexDirection: "row", gap: 8, alignItems: "center", minHeight: 36 }}
                           >
                             <Ionicons name="return-down-forward" size={16} color={t.faint} />
-                            <Text style={{ color: linked ? t.text : t.dim, fontSize: 16, flex: 1 }}>{p.title}</Text>
+                            <View style={{ flex: 1 }}>
+                              <Text style={{ color: linked ? t.text : t.dim, fontSize: 16 }}>{p.title}</Text>
+                              {p.steps?.length ? (
+                                <Text style={{ color: t.section, fontSize: 13 }} numberOfLines={2}>
+                                  {p.steps.map((st) => st.name).join(" · ")}
+                                </Text>
+                              ) : null}
+                            </View>
                             {p.tag ? <Text style={{ color: t.chord, fontWeight: "800", fontSize: 15 }}>{p.tag}</Text> : null}
                           </Pressable>
                         );

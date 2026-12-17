@@ -28,11 +28,13 @@ const Link = z.object({ text: z.string().trim().min(1).max(30), url: Https });
 // they came, because a "set" edit sends the whole row back. A strict or stripping schema here would
 // erase them on the page the first time someone edits the row in the app.
 
-/** One step of tonight's arrangement on a row (the page's own; PR 299 in the assistant repo). */
+/** One step of tonight's arrangement on a row or medley part (the page's own; PR 299 in the assistant repo). */
 export const StepSchema = z.looseObject({
-  name: z.string().trim().min(1).max(60),
-  note: z.string().trim().max(200).optional(),
+  name: z.string().trim().min(1).max(24),
+  note: z.string().trim().max(40).optional(),
 });
+/** Up to 24 steps on a row, and on each medley part. */
+export const StepsSchema = z.array(StepSchema).max(24);
 export type Step = z.infer<typeof StepSchema>;
 
 export const PartSchema = z.looseObject({
@@ -49,6 +51,8 @@ export const PartSchema = z.looseObject({
   links: z.array(Link).max(3).optional(),
   /** new: the band song this medley part is, when known. */
   song_id: SongId.optional(),
+  /** Tonight's arrangement for this part; when present it wins over the row's steps and the song's `arrangement`. */
+  steps: StepsSchema.optional(),
 });
 export type Part = z.infer<typeof PartSchema>;
 
@@ -71,7 +75,7 @@ export const SongRowSchema = z.looseObject({
   parts: z.array(PartSchema).max(12).optional(),
   spare: z.boolean().optional(),
   /** Tonight's arrangement for this row (up to 24 steps). When present it wins over the song's `arrangement`. */
-  steps: z.array(StepSchema).max(24).optional(),
+  steps: StepsSchema.optional(),
   /** new: the band song this row is. Rows made on the Telegram page may not have it; the app then matches by title. */
   song_id: SongId.optional(),
 });
