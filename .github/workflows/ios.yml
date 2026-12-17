@@ -1,7 +1,7 @@
 # TestFlight builds of the iPhone/iPad app on GitHub's Mac runners (no EAS), the way Gigspree
 # ships (rishiparyani/assistant, .github/workflows/ios.yml, job `testflight`).
-# - Runs on a push to the working branch, or by hand (Actions > iOS > Run workflow). Never on
-#   pull requests: the Apple secrets must not reach code from a PR.
+# - Runs when changes land on main, or by hand on any branch (Actions > iOS > Run workflow).
+#   Never on pull requests: the Apple secrets must not reach code from a PR.
 # - Skipped until the four Apple secrets are added (README, "TestFlight").
 # - `expo prebuild` makes the Xcode project (ios/ is generated, not committed), with the build
 #   number from this run; Xcode signs automatically with the App Store Connect API key and the
@@ -13,7 +13,7 @@ name: iOS
 on:
   push:
     branches:
-      - claude/youthful-darwin-yn8u1v
+      - main
   workflow_dispatch:
 
 permissions:

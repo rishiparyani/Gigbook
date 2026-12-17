@@ -64,8 +64,8 @@ You can also tap **Try the demo band** to use the app with made-up songs that st
 ### TestFlight (iPhone and iPad)
 
 `.github/workflows/ios.yml` builds the app on GitHub's Mac runners (no EAS), the same way Gigspree ships.
-It runs on a push to `claude/youthful-darwin-yn8u1v` or by hand (Actions → iOS → Run workflow), never on
-pull requests. Each run:
+It runs on its own when changes land on `main`, or by hand on any branch (Actions → iOS → Run workflow),
+never on pull requests. Each run:
 
 1. runs `expo prebuild` for iOS, with build number 1000 + the run number (`app.config.js` puts it in Info.plist);
 2. installs the pods and checks that the page-turner module (`ExpoKeyEvent`) is among them;
