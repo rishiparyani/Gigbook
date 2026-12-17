@@ -76,13 +76,14 @@ export class HttpApi implements Api {
     schema: S | null,
     body?: unknown,
     idempotencyKey?: string,
+    timeoutMs = this.timeoutMs,
   ): Promise<z.infer<S>> {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (this.token) headers.Authorization = `Bearer ${this.token}`;
     if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     let res: Response;
     try {
       res = await this.fetchImpl(this.baseUrl.replace(/\/+$/, "") + API_PREFIX + path, {
@@ -126,7 +127,8 @@ export class HttpApi implements Api {
     await this.call("DELETE", "/token", null);
   }
   snapshot(band: string) {
-    return this.call("GET", `/bands/${enc(band)}/snapshot`, SnapshotSchema);
+    // The whole songbook with charts: give a slow connection time.
+    return this.call("GET", `/bands/${enc(band)}/snapshot`, SnapshotSchema, undefined, undefined, 90_000);
   }
   changes(band: string, since: string) {
     return this.call("GET", `/bands/${enc(band)}/changes?since=${enc(since)}`, ChangesResponseSchema);

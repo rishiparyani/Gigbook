@@ -45,3 +45,7 @@ yarn-error.*
 /android
 *.tsbuildinfo
 .env*.local
+
+# End-to-end runs
+/dist-e2e
+/e2e/shots

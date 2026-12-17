@@ -66,6 +66,7 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Gigbook" }} />
               <Stack.Screen name="welcome" options={{ headerShown: false }} />
               <Stack.Screen name="link" options={{ title: "Link this device", presentation: "modal" }} />
+              <Stack.Screen name="songbook/link" options={{ headerShown: false }} />
               <Stack.Screen name="song/[id]" options={{ title: "" }} />
               <Stack.Screen name="song/edit" options={{ title: "Edit song", presentation: "modal" }} />
               <Stack.Screen name="setlist/[id]" options={{ title: "" }} />

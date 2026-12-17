@@ -308,16 +308,33 @@ async function syncOnce() {
     if (me && state.session?.kind === "linked") {
       const s: Session = { ...state.session, member: me.member, bands: me.bands };
       saveApp(APP_KEYS.session, s);
-      const bands = { ...state.bands };
+      const bands: Record<string, BandData> = {};
       for (const b of me.bands) {
-        if (bands[b.id]) continue;
-        bands[b.id] = emptyBand(b);
-        saveBand(null, bands[b.id]!);
-        saved.set(b.id, bands[b.id]!);
+        bands[b.id] = state.bands[b.id] ?? emptyBand(b);
+        if (!state.bands[b.id]) {
+          saveBand(null, bands[b.id]!);
+          saved.set(b.id, bands[b.id]!);
+        }
       }
-      set({ session: s, bands });
+      // Bands this member is no longer in: forget them, and their copy on this device.
+      for (const old of Object.keys(state.bands))
+        if (!bands[old]) {
+          deleteBand(old);
+          saved.delete(old);
+        }
+      const bandId = bands[state.bandId ?? ""] ? state.bandId : (me.bands[0]?.id ?? null);
+      if (bandId !== state.bandId) saveApp(APP_KEYS.band, bandId);
+      set({ session: s, bands, bandId });
+      if (bandId !== id) {
+        set({ syncing: false });
+        if (bandId) again = true;
+        return;
+      }
     }
-    const r = await sync(api, { get: () => state.bands[id]!, update: (fn) => setBand(id, fn) });
+    if (!state.bands[id]) return set({ syncing: false });
+    // Reads fall back to the copy at the start, should the band go (signed out) mid-sync.
+    const start = state.bands[id]!;
+    const r = await sync(api, { get: () => state.bands[id] ?? start, update: (fn) => setBand(id, fn) });
     const notices = r.notices.map((n) => ({ ...n, id: ++noticeId }));
     set({
       syncing: false,

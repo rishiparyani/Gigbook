@@ -51,7 +51,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "vitest run",
-    "mock": "tsx mock/server.ts"
+    "mock": "tsx mock/server.ts",
+    "e2e": "EXPO_PUBLIC_API_URL=http://localhost:8797 expo export --platform web --output-dir dist-e2e && node e2e/web.e2e.cjs"
   },
   "private": true
 }

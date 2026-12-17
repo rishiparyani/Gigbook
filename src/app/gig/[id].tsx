@@ -46,7 +46,8 @@ export default function GigMode() {
   const [index, setIndex] = useState(0);
   const listRef = useRef<FlatList<GigPage>>(null);
   const handles = useRef(new Map<number, PageHandle>());
-  const changed = fingerprint(live) !== fingerprint(pages);
+  // A list removed mid-gig keeps playing as it was (no banner offering an empty list).
+  const changed = live.length > 0 && fingerprint(live) !== fingerprint(pages);
 
   const go = useCallback(
     (to: number) => {
@@ -86,7 +87,7 @@ export default function GigMode() {
     if (v?.index != null) setIndex(v.index);
   }, []);
 
-  if (!setlist || !pages.length)
+  if (!pages.length)
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <IconButton icon="close" label="Close" onPress={() => router.back()} />
@@ -121,7 +122,9 @@ export default function GigMode() {
           {page.kind === "song" ? `${page.number}/${songCount}` : "Break"}
         </Text>
         <Text style={{ color: t.text, fontWeight: "800", fontSize: 17, flex: 1 }} numberOfLines={1}>
-          {page.kind === "song" && page.medley ? `${page.medley.title} · ${page.medley.index + 1}/${page.medley.count}` : setlist.gig.title}
+          {page.kind === "song" && page.medley
+            ? `${page.medley.title} · ${page.medley.index + 1}/${page.medley.count}`
+            : (setlist?.gig.title ?? "")}
         </Text>
         <IconButton
           icon="text"
@@ -158,7 +161,7 @@ export default function GigMode() {
         >
           <Ionicons name="refresh" size={18} color={t.warn} />
           <Text style={{ color: t.text, fontSize: 15, flex: 1 }}>
-            The setlist changed{setlist.updated_by ? ` (${setlist.updated_by})` : ""}. Tap to update.
+            The setlist changed{setlist?.updated_by ? ` (${setlist.updated_by})` : ""}. Tap to update.
           </Text>
         </Pressable>
       ) : null}

@@ -40,6 +40,11 @@ export async function handle(api: MemoryServer, req: IncomingMessage, res: Serve
   };
   if (req.method === "OPTIONS") return send(204);
   const url = new URL(req.url ?? "/", "http://localhost");
+  // Test-only: what the Telegram side does (someone leaves the group). Not part of the contract.
+  if (req.method === "POST" && url.pathname === "/__mock/leave") {
+    api.removeFromGroup(url.searchParams.get("group") ?? "", url.searchParams.get("member") ?? "");
+    return send(204);
+  }
   if (!url.pathname.startsWith(API_PREFIX)) return send(404, { error: "not_found", message: "Not here" });
   const path = url.pathname.slice(API_PREFIX.length);
   const auth = req.headers.authorization;

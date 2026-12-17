@@ -51,6 +51,8 @@ npm install
 npm start            # Expo dev server (press i / a / w)
 npm run mock         # the songbook API on :8787, seeded; prints link codes
 npm test             # vitest: chords, setlist edits, sync, HTTP client
+npm run e2e          # builds the web app against the mock and drives it in Chromium (24 checks:
+                     # demo, songs, setlists, gig mode, settings, two phones, offline, guest, leaving)
 npm run typecheck && npm run lint
 ```
 
